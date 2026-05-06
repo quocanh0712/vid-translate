@@ -1,0 +1,45 @@
+[project]
+name = "vid-translate"
+version = "0.1.0"
+description = "Video translation pipeline: Chinese → Vietnamese"
+requires-python = ">=3.11"
+dependencies = [
+    "typer>=0.12",
+    "rich>=13.0",
+    "srt>=3.5",
+    "mlx-whisper>=0.4",
+    "anthropic>=0.39",
+    "pillow>=12.2.0",
+]
+
+[project.optional-dependencies]
+nllb = [
+    "transformers>=4.40",
+    "torch>=2.3",
+    "sentencepiece>=0.2",
+]
+google = [
+    "deep-translator>=1.11",
+]
+all = [
+    "vid-translate[nllb]",
+    "vid-translate[google]",
+]
+
+[project.scripts]
+vid-translate = "vid_translate.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vid_translate"]
+
+[tool.ruff]
+line-length = 100
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+]
