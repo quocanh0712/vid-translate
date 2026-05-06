@@ -76,17 +76,30 @@ def translate_claude(texts: list[str]) -> list[str]:
 
 def translate_google(texts: list[str]) -> list[str]:
     """Translate texts using Google Translate (free, via deep-translator)."""
+    import time
     from deep_translator import GoogleTranslator
 
-    translator = GoogleTranslator(source="zh-CN", target="vi")
     translations: list[str] = []
 
     with Progress(console=console) as progress:
         task = progress.add_task("[cyan]Translating (Google)...", total=len(texts))
         for text in texts:
-            result = translator.translate(text)
+            result = None
+            for attempt in range(3):
+                try:
+                    translator = GoogleTranslator(source="zh-CN", target="vi")
+                    result = translator.translate(text)
+                    break
+                except Exception:
+                    if attempt < 2:
+                        time.sleep(1.5 * (attempt + 1))
+                    else:
+                        # Last resort: return original text
+                        console.print(f"[yellow]Warning: Could not translate: {text[:30]}...[/]")
+                        result = text
             translations.append(result)
             progress.update(task, advance=1)
+            time.sleep(0.3)  # rate limit
 
     return translations
 

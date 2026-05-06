@@ -60,7 +60,7 @@ def run_pipeline_thread(
                 return len(text)
 
         log_writer = LogWriter()
-        log_console = Console(file=log_writer, highlight=False, markup=False)
+        log_console = Console(file=log_writer, highlight=False, markup=False, no_color=True)
 
         from vid_translate import burn, transcribe, translate
         from vid_translate.burn import run_burn
@@ -270,22 +270,34 @@ if status == "done":
             cn_subs = list(srt_lib.parse(original_srt_path.read_text(encoding="utf-8")))
             vi_subs = list(srt_lib.parse(vietnamese_srt_path.read_text(encoding="utf-8")))
 
+            # Header row
+            col_h1, col_h2, col_h3 = st.columns([1, 3.5, 3.5])
+            with col_h1:
+                st.markdown("**Time**")
+            with col_h2:
+                st.markdown("**Chinese (original)**")
+            with col_h3:
+                st.markdown("**Vietnamese (editable)**")
+
             edited_texts = []
             for cn, vi in zip(cn_subs, vi_subs):
                 start = str(cn.start).split(".")[0]
                 end = str(cn.end).split(".")[0]
-                col_time, col_cn, col_vi = st.columns([1.5, 3, 3])
+                # Estimate height based on text length
+                row_h = max(68, 34 + 20 * (len(vi.content) // 30))
+                col_time, col_cn, col_vi = st.columns([1, 3.5, 3.5])
                 with col_time:
-                    st.text(f"#{cn.index}")
-                    st.caption(f"{start} → {end}")
+                    st.caption(f"#{cn.index}")
+                    st.caption(f"{start}")
+                    st.caption(f"{end}")
                 with col_cn:
-                    st.text_input(
-                        "CN", cn.content, disabled=True,
+                    st.text_area(
+                        "CN", cn.content, disabled=True, height=row_h,
                         key=f"cn_{cn.index}", label_visibility="collapsed",
                     )
                 with col_vi:
-                    new_text = st.text_input(
-                        "VI", vi.content,
+                    new_text = st.text_area(
+                        "VI", vi.content, height=row_h,
                         key=f"vi_{vi.index}", label_visibility="collapsed",
                     )
                     edited_texts.append(new_text)
